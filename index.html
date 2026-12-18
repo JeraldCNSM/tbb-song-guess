@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1c1642">
+<title>Battle Bricks Song Guess</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='22' width='56' height='34' rx='6' fill='%23e2412f' stroke='%23120d24' stroke-width='4'/%3E%3Crect x='12' y='10' width='14' height='14' rx='4' fill='%23e2412f' stroke='%23120d24' stroke-width='4'/%3E%3Crect x='38' y='10' width='14' height='14' rx='4' fill='%23e2412f' stroke='%23120d24' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Luckiest+Guy&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#120d24;--bg:#1c1642;--panel:#2d2563;--panel2:#3a3180;--line:#4a3f99;
+  --red:#e2412f;--red2:#a72618;--gold:#ffcf3a;--gold2:#c99a10;--green:#3fca4f;--green2:#24892f;
+  --blue:#3b8cff;--blue2:#1f5fc0;--text:#fff;--mute:#bdb6ea;
+  --disp:"Luckiest Guy",Impact,"Arial Black",sans-serif;
+  --stroke:0 3px 0 var(--ink),2px 2px 0 var(--ink),-2px 2px 0 var(--ink),2px -2px 0 var(--ink),-2px -2px 0 var(--ink),0 -2px 0 var(--ink),2px 0 0 var(--ink),-2px 0 0 var(--ink);
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:600 16px/1.45 Fredoka,system-ui,sans-serif;min-height:100dvh;overflow-x:clip;
+  background-image:
+    linear-gradient(rgba(255,255,255,.035) 3px,transparent 3px),
+    linear-gradient(90deg,rgba(255,255,255,.035) 3px,transparent 3px),
+    linear-gradient(90deg,rgba(255,255,255,.035) 3px,transparent 3px);
+  background-size:100% 36px,72px 72px,72px 72px;background-position:0 0,0 0,36px 36px;}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+img{max-width:100%;display:block}
+[hidden]{display:none!important}
+.disp{font-family:var(--disp);font-weight:400;letter-spacing:.02em;text-shadow:var(--stroke)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- top bar ---------- */
+.top{position:sticky;top:0;z-index:20;background:var(--red);border-bottom:4px solid var(--ink);box-shadow:0 4px 0 rgba(0,0,0,.25);
+  padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;
+  background-image:linear-gradient(rgba(0,0,0,.14) 3px,transparent 3px),linear-gradient(90deg,rgba(0,0,0,.14) 3px,transparent 3px),linear-gradient(90deg,rgba(0,0,0,.14) 3px,transparent 3px);
+  background-size:100% 24px,48px 48px,48px 48px;background-position:0 0,0 0,24px 24px}
+.top .in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:10px;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:8px;font-size:20px;line-height:1;white-space:nowrap}
+.logo svg{width:34px;height:34px;flex:none}
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.chip{background:var(--ink);border-radius:10px;padding:3px 9px;display:flex;align-items:center;gap:5px;font-size:13px;color:var(--mute)}
+.chip b{font-family:var(--disp);font-weight:400;font-size:18px;color:var(--gold);line-height:1.1}
+.chip.hearts b{color:#ff5b6e;letter-spacing:1px}
+
+main{max-width:760px;margin:0 auto;padding:16px 12px calc(96px + env(safe-area-inset-bottom))}
+.view{display:none}.view.on{display:block;animation:pop .18s ease-out}
+#v-game:not(.on){display:block;position:fixed;left:-300vw;top:0;width:min(760px,100vw);pointer-events:none}
+@keyframes pop{from{transform:translateY(6px);opacity:.4}to{transform:none;opacity:1}}
+
+/* ---------- panels & buttons ---------- */
+.panel{background:var(--panel);border:4px solid var(--ink);border-radius:20px;box-shadow:0 6px 0 var(--ink);margin-bottom:18px;overflow:hidden}
+.ph{background:var(--panel2);border-bottom:4px solid var(--ink);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ph h2{margin:0;font-size:24px;line-height:1.05}
+.pb{padding:14px}
+.btn{border:3px solid var(--ink);border-radius:14px;min-height:48px;padding:6px 16px;background:var(--panel2);box-shadow:0 5px 0 var(--ink);
+  font-family:var(--disp);font-size:19px;letter-spacing:.03em;text-shadow:var(--stroke);transition:transform .07s,box-shadow .07s;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.btn:disabled{filter:grayscale(.7) brightness(.75);cursor:default}
+.btn.red{background:var(--red)}.btn.gold{background:var(--gold);color:#fff}.btn.green{background:var(--green)}.btn.blue{background:var(--blue)}
+.btn.big{min-height:62px;font-size:26px;width:100%}
+.btn.sm{min-height:44px;font-size:16px;padding:4px 12px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
+.muted{color:var(--mute)}
+.small{font-size:14px}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="in">
+  <div class="logo disp">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="24" width="56" height="34" rx="6" fill="#ffcf3a" stroke="#120d24" stroke-width="4"/><rect x="12" y="12" width="14" height="14" rx="4" fill="#ffcf3a" stroke="#120d24" stroke-width="4"/><rect x="38" y="12" width="14" height="14" rx="4" fill="#ffcf3a" stroke="#120d24" stroke-width="4"/><path d="M14 40h8M28 36v12M42 38c4 0 6 2 6 5s-2 5-6 5" stroke="#120d24" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+    <span>SONG<br>GUESS</span>
+  </div>
+  <div class="chips">
+    <div class="chip" id="cRound" hidden>RND <b id="vRound">1</b></div>
+    <div class="chip">SCORE <b id="vScore">0</b></div>
+    <div class="chip">STREAK <b id="vStreak">0</b></div>
+    <div class="chip hearts" id="cLives" hidden><b id="vLives">♥♥♥</b></div>
+  </div>
+</div></header>
+
+<main>
+
+<!-- ================= HOME ================= -->
+<style>
+.hero{position:relative;padding:18px 16px 16px;background:linear-gradient(180deg,#3b2f86,#2d2563)}
+.hero h1{margin:0;font-size:clamp(34px,9vw,52px);line-height:1}
+.hero h1 span{color:var(--gold)}
+.hero p{margin:8px 0 0;color:var(--mute);max-width:24ch}
+.hero .bricks{position:absolute;right:12px;bottom:12px;width:92px}
+@media(min-width:560px){.hero{padding:24px 22px}.hero .bricks{width:150px;right:24px;bottom:auto;top:24px}.hero p{max-width:34ch}}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mode{border:3px solid var(--ink);border-radius:16px;background:var(--panel2);box-shadow:0 5px 0 var(--ink);padding:10px 6px 8px;text-align:center;min-height:110px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.mode .ic{font-family:var(--disp);font-size:34px;line-height:1.1;text-shadow:var(--stroke);color:var(--gold)}
+.mode b{font-family:var(--disp);font-weight:400;font-size:17px;text-shadow:var(--stroke)}
+.mode span{font-size:12.5px;color:var(--mute);line-height:1.2}
+.mode[aria-pressed=true]{background:var(--blue);outline:3px solid var(--gold);outline-offset:-7px}
+.mode[aria-pressed=true] span{color:#fff}
+.ready{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;font-size:14px;color:var(--mute)}
+.warn{background:#5a1f2b;border:3px solid var(--ink);border-radius:14px;padding:10px 12px;margin-bottom:16px;font-size:14.5px}
+.warn b{color:var(--gold)}
+</style>
+<section class="view on" id="v-home">
+  <div class="warn" id="fileWarn" hidden><b>Heads up:</b> YouTube won't play when this page is opened straight from a file. Put it online (see the README) or run a local server, then open it from there.</div>
+  <div class="panel">
+    <div class="hero">
+      <svg class="bricks" viewBox="0 0 120 90" aria-hidden="true">
+        <g stroke="#120d24" stroke-width="4" stroke-linejoin="round">
+          <rect x="6" y="46" width="60" height="36" rx="6" fill="#3b8cff"/><rect x="14" y="36" width="14" height="12" rx="4" fill="#3b8cff"/><rect x="44" y="36" width="14" height="12" rx="4" fill="#3b8cff"/>
+          <rect x="52" y="22" width="60" height="36" rx="6" fill="#e2412f"/><rect x="60" y="12" width="14" height="12" rx="4" fill="#e2412f"/><rect x="90" y="12" width="14" height="12" rx="4" fill="#e2412f"/>
+        </g>
+        <path d="M70 40h6M82 34v14M92 36c5 0 7 3 7 6s-2 6-7 6" stroke="#120d24" stroke-width="4" fill="none" stroke-linecap="round"/>
+      </svg>
+      <h1 class="disp">GUESS THE<br><span>BATTLE BRICKS</span><br>SONG</h1>
+      <p>Hear a split second of a song, then name it before the boss music hits.</p>
+    </div>
+    <div class="pb">
+      <div class="modes" id="modes">
+        <button class="mode" data-mode="endless" aria-pressed="true"><div class="ic">∞</div><b>ENDLESS</b><span>Play forever, build a streak</span></button>
+        <button class="mode" data-mode="rounds" aria-pressed="false"><div class="ic">10</div><b>10 ROUNDS</b><span>Highest score wins</span></button>
+        <button class="mode" data-mode="lives" aria-pressed="false"><div class="ic">♥3</div><b>3 LIVES</b><span>Three misses and you're out</span></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="ph"><h2 class="disp">QUICK SETUP</h2><button class="btn sm" data-go="settings">ALL SETTINGS</button></div>
+    <div class="pb" id="quick"></div>
+  </div>
+
+  <button class="btn big green" id="startBtn">▶ START</button>
+  <div class="ready" id="readyTxt"></div>
+</section>
+
+<!-- ================= GAME ================= -->
+<style>
+.gtop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.gtop h2{margin:0;font-size:26px}
+.tv{position:relative;aspect-ratio:16/9;background:#000;border:4px solid var(--ink);border-radius:16px;overflow:hidden;box-shadow:0 6px 0 var(--ink)}
+.tv iframe,.tv #yt{position:absolute;inset:0;width:100%;height:100%;border:0}
+.cover{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#3b2f86,#160f33 75%);transition:opacity .35s;z-index:2}
+.cover.open{opacity:0;pointer-events:none}
+.cover .q{font-family:var(--disp);font-size:clamp(54px,16vw,96px);color:var(--gold);text-shadow:var(--stroke);line-height:1}
+.cover .st{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:14px;color:var(--mute)}
+.eq{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);display:flex;gap:5px;height:34px;align-items:flex-end;opacity:0;transition:opacity .15s}
+.eq i{width:9px;background:var(--gold);border:2px solid var(--ink);border-radius:3px;height:30%}
+.cover.playing .eq{opacity:1}
+.cover.playing .eq i{animation:eq .32s ease-in-out infinite alternate}
+.eq i:nth-child(2){animation-delay:-.1s!important}.eq i:nth-child(3){animation-delay:-.2s!important}.eq i:nth-child(4){animation-delay:-.05s!important}.eq i:nth-child(5){animation-delay:-.25s!important}
+@keyframes eq{to{height:100%}}
+.ctrl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;margin:18px 0 6px}
+.playb{width:104px;height:104px;border-radius:24px;border:4px solid var(--ink);background:var(--gold);box-shadow:0 7px 0 var(--gold2),0 7px 0 3px var(--ink);
+  font-family:var(--disp);font-size:20px;color:#fff;text-shadow:var(--stroke);position:relative;transition:transform .07s,box-shadow .07s;display:grid;place-items:center}
+.playb::before,.playb::after{content:"";position:absolute;top:10px;width:18px;height:10px;border-radius:5px;background:rgba(255,255,255,.45)}
+.playb::before{left:16px}.playb::after{right:16px}
+.playb:active:not(:disabled){transform:translateY(5px);box-shadow:0 2px 0 var(--gold2),0 2px 0 3px var(--ink)}
+.playb:disabled{filter:grayscale(.6) brightness(.8)}
+.playb .tri{font-size:34px;line-height:1}
+.cinfo .len{font-family:var(--disp);font-size:34px;line-height:1;color:var(--gold);text-shadow:var(--stroke)}
+.cinfo .len small{font-size:18px;color:#fff}
+.cinfo p{margin:4px 0 8px;color:var(--mute);font-size:14.5px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts .btn{flex:1}
+.hintbox{margin-top:10px;background:var(--ink);border-radius:12px;padding:8px 12px;font-size:15px;color:var(--gold)}
+/* guess: dropdown */
+.guess{margin-top:14px}
+.pick{position:relative;scroll-margin-top:76px}
+body.picking main{padding-bottom:75dvh}
+.pickbtn{width:100%;min-height:64px;border:3px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);box-shadow:0 5px 0 var(--ink);display:flex;align-items:center;gap:10px;padding:6px 12px;text-align:left;font-weight:700;font-size:17px}
+.pickbtn img{width:72px;height:40px;object-fit:cover;border-radius:6px;border:2px solid var(--ink);flex:none}
+.pickbtn span{flex:1;line-height:1.2}
+.pickbtn b{font-size:20px}
+.pickpanel{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:15;background:var(--panel);border:4px solid var(--ink);border-radius:16px;box-shadow:0 8px 0 var(--ink),0 18px 40px rgba(0,0,0,.5);overflow:hidden}
+.pickpanel input{width:100%;border:0;border-bottom:3px solid var(--ink);background:var(--panel2);padding:12px 14px;font-size:16px;min-height:48px}
+.pickpanel input::placeholder{color:var(--mute)}
+.pickpanel ul{list-style:none;margin:0;padding:6px;max-height:min(52dvh,420px);overflow-y:auto;overscroll-behavior:contain}
+.opt{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;border-radius:10px;padding:6px;text-align:left;min-height:52px;font-size:16px}
+.opt:hover,.opt:focus-visible,.opt.sel{background:var(--panel2)}
+.opt img{width:72px;height:40px;object-fit:cover;border-radius:6px;border:2px solid var(--ink);flex:none;background:#000}
+.opt span{line-height:1.2}
+.none{padding:14px;color:var(--mute);text-align:center}
+#guessBtn{margin-top:12px}
+/* stage bar: 0.1s → 1s → 5s → 8s → 15s */
+.stages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:14px 0 4px}
+.stg{background:var(--ink);border:3px solid var(--ink);border-radius:10px;text-align:center;padding:4px 0 3px;line-height:1.1}
+.stg b{display:block;font-family:var(--disp);font-weight:400;font-size:17px;color:var(--mute)}
+.stg span{font-size:11.5px;color:var(--mute)}
+.stg.done{background:#3a3170}.stg.done b{color:#8f88c9}
+.stg.now{background:var(--gold);box-shadow:0 4px 0 var(--gold2)}.stg.now b{color:#fff;text-shadow:var(--stroke)}.stg.now span{color:var(--ink);font-weight:700}
+/* result */
+.result{margin-top:16px;border:4px solid var(--ink);border-radius:16px;overflow:hidden;box-shadow:0 6px 0 var(--ink)}
+.result .rh{padding:10px 14px;font-size:28px;line-height:1.05}
+.result.win .rh{background:var(--green)}.result.lose .rh{background:var(--red)}
+.result .rb{background:var(--panel);display:flex;gap:12px;align-items:center;padding:12px 14px}
+.result .rb img{width:96px;height:54px;object-fit:cover;border-radius:8px;border:3px solid var(--ink);flex:none}
+.result .rb div{flex:1}
+.result .rb b{display:block;font-size:18px;line-height:1.2}
+.result .rb a{color:var(--gold);font-size:14px}
+.next{margin-top:12px}
+</style>
+<section class="view" id="v-game">
+  <div class="gtop">
+    <h2 class="disp" id="roundTitle">ROUND 1</h2>
+    <button class="btn sm red" id="quitBtn">END GAME</button>
+  </div>
+  <div class="tv">
+    <div id="yt"></div>
+    <div class="cover" id="cover">
+      <div class="q">???</div>
+      <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="st" id="coverTxt">Get ready…</div>
+    </div>
+  </div>
+
+  <div class="ctrl">
+    <button class="playb" id="playBtn" aria-label="Play clip" disabled><span class="tri">▶</span></button>
+    <div class="cinfo">
+      <div class="len" id="lenTxt">0.5<small>s</small></div>
+      <p id="playHint">Loading the song…</p>
+      <div class="acts">
+        <button class="btn sm blue" id="moreBtn">+ MORE</button>
+        <button class="btn sm" id="hintBtn">HINT</button>
+        <button class="btn sm" id="skipBtn">SKIP</button>
+      </div>
+    </div>
+  </div>
+  <div class="stages" id="stages" aria-label="Clip stages"></div>
+  <div class="hintbox" id="hintBox" hidden></div>
+
+  <div class="guess" id="guessArea">
+    <div class="pick" id="pickWrap">
+      <button class="pickbtn" id="pickBtn" aria-haspopup="listbox" aria-expanded="false"><img id="pickImg" alt="" hidden><span id="pickTxt">Pick the song…</span><b>▾</b></button>
+      <div class="pickpanel" id="pickPanel" hidden>
+        <input id="pickSearch" type="search" placeholder="Search songs" autocomplete="off" aria-label="Search songs">
+        <ul id="pickList" role="listbox"></ul>
+      </div>
+    </div>
+    <button class="btn big gold" id="guessBtn" disabled>GUESS!</button>
+  </div>
+
+  <div class="result" id="result" hidden>
+    <div class="rh disp" id="resHead">CORRECT!</div>
+    <div class="rb"><img id="resImg" alt=""><div><b id="resName"></b><span class="muted small" id="resSub"></span><br><a id="resLink" href="#" target="_blank" rel="noopener">Watch on YouTube ↗</a></div></div>
+  </div>
+  <div class="row next" id="nextRow" hidden>
+    <button class="btn" id="replayBtn">↻ REPLAY</button>
+    <button class="btn green" id="nextBtn">NEXT ▶</button>
+  </div>
+</section>
+
+<!-- ================= GAME OVER ================= -->
+<style>
+.over{text-align:center;padding:22px 16px}
+.over .rank{font-size:clamp(36px,10vw,54px);line-height:1;color:var(--gold);margin:4px 0 10px}
+.over .big{font-family:var(--disp);font-size:64px;line-height:1;text-shadow:var(--stroke)}
+.ostats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}
+.ostats div{background:var(--ink);border-radius:12px;padding:8px 4px}
+.ostats b{display:block;font-family:var(--disp);font-weight:400;font-size:26px;color:var(--gold);line-height:1.1}
+.ostats span{font-size:13px;color:var(--mute)}
+.newbest{display:inline-block;background:var(--gold);color:var(--ink);border:3px solid var(--ink);border-radius:999px;padding:2px 12px;font-weight:700;margin-bottom:8px}
+</style>
+<section class="view" id="v-over">
+  <div class="panel"><div class="over">
+    <div class="muted" id="overMode">10 ROUNDS</div>
+    <div class="rank disp" id="overRank">BATTLER</div>
+    <div class="newbest" id="overBest" hidden>NEW BEST!</div>
+    <div class="big" id="overScore">0</div>
+    <div class="muted">points</div>
+    <div class="ostats">
+      <div><b id="oCorrect">0</b><span>correct</span></div>
+      <div><b id="oAcc">0%</b><span>accuracy</span></div>
+      <div><b id="oStreak">0</b><span>best streak</span></div>
+    </div>
+    <div class="row">
+      <button class="btn" data-go="home">MENU</button>
+      <button class="btn green" id="againBtn">PLAY AGAIN</button>
+    </div>
+  </div></div>
+</section>
+
+<!-- ================= SONGS ================= -->
+<style>
+.slist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.srow{display:flex;align-items:center;gap:10px;background:var(--panel2);border:3px solid var(--ink);border-radius:14px;padding:6px 8px}
+.srow img{width:80px;height:45px;object-fit:cover;border-radius:8px;border:2px solid var(--ink);flex:none;background:#000}
+.srow .nm{flex:1;line-height:1.2}
+.srow .nm small{display:block;color:var(--mute);font-size:12.5px;font-weight:500}
+.srow.off img{filter:grayscale(1) brightness(.6)}.srow.off .nm{opacity:.55}
+.badge{display:inline-block;background:var(--red);border:2px solid var(--ink);border-radius:6px;font-size:11px;padding:0 5px;margin-left:4px;vertical-align:2px}
+.del{border:0;background:transparent;font-size:20px;min-width:44px;min-height:44px;color:var(--mute)}
+.addf{display:grid;gap:8px}
+.addf input{width:100%;border:3px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);padding:10px 12px;font-size:16px;min-height:48px}
+.addmsg{font-size:14px;min-height:20px}
+</style>
+<section class="view" id="v-songs">
+  <div class="panel">
+    <div class="ph"><h2 class="disp">SONG LIST</h2><span class="muted small" id="songCount"></span></div>
+    <div class="pb">
+      <div class="row" style="margin-bottom:12px">
+        <button class="btn sm" id="allOn">ALL ON</button>
+        <button class="btn sm" id="allOff">ALL OFF</button>
+        <button class="btn sm" id="unbreak">RETRY BROKEN</button>
+      </div>
+      <ul class="slist" id="songList"></ul>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="ph"><h2 class="disp">ADD A SONG</h2></div>
+    <div class="pb addf">
+      <p class="muted small" style="margin:0">Missing one? Paste its YouTube link and type the name you want on the answer list.</p>
+      <input id="addUrl" type="url" placeholder="https://youtu.be/…" aria-label="YouTube link" autocomplete="off">
+      <input id="addName" type="text" placeholder="Song name" aria-label="Song name" autocomplete="off">
+      <button class="btn green" id="addBtn">ADD SONG</button>
+      <div class="addmsg" id="addMsg" role="status"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SETTINGS ================= -->
+<style>
+.set{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:3px dashed var(--line)}
+.set:last-child{border-bottom:0}
+.set .lb{flex:1}
+.set .lb b{display:block;font-size:17px}
+.set .lb span{font-size:13.5px;color:var(--mute);font-weight:500}
+.set.col{flex-direction:column;align-items:stretch}
+.seg{display:flex;background:var(--ink);border-radius:12px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button{flex:1;border:0;border-radius:9px;background:transparent;min-height:42px;padding:4px 10px;font-weight:700;color:var(--mute);white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff;box-shadow:inset 0 -3px 0 var(--blue2)}
+.tog{width:64px;height:36px;border-radius:999px;border:3px solid var(--ink);background:#5b5490;position:relative;flex:none;transition:background .15s}
+.tog::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid var(--ink);transition:left .15s}
+.tog[aria-checked=true]{background:var(--green)}.tog[aria-checked=true]::after{left:31px}
+.slide{display:flex;align-items:center;gap:12px}
+.slide input{flex:1;accent-color:var(--gold);height:44px}
+.slide output{font-family:var(--disp);font-size:24px;color:var(--gold);text-shadow:var(--stroke);min-width:3.2ch;text-align:right}
+.ver{text-align:center;color:var(--mute);font-size:13px;margin-top:6px}
+</style>
+<section class="view" id="v-settings">
+  <div class="panel">
+    <div class="ph"><h2 class="disp">⚙ SETTINGS</h2></div>
+    <div class="pb" id="settingsBox"></div>
+  </div>
+  <div class="panel">
+    <div class="ph"><h2 class="disp">DATA</h2></div>
+    <div class="pb">
+      <p class="muted small" style="margin-top:0">Settings, stats and added songs are saved in this browser only.</p>
+      <button class="btn sm red" id="resetBtn">RESET STATS</button>
+    </div>
+  </div>
+  <div class="ver">Battle Bricks Song Guess · <span id="ver"></span> · music by RobotRob10, played from YouTube</div>
+</section>
+
+<!-- ================= STATS ================= -->
+<style>
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{background:var(--ink);border-radius:14px;padding:10px 12px}
+.tile b{display:block;font-family:var(--disp);font-weight:400;font-size:32px;color:var(--gold);line-height:1.1}
+.tile span{font-size:13.5px;color:var(--mute)}
+.miss{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.miss li{display:flex;align-items:center;gap:10px}
+.miss img{width:64px;height:36px;object-fit:cover;border-radius:6px;border:2px solid var(--ink);flex:none}
+.miss .bar{flex:1}
+.miss .bar div{height:12px;background:var(--ink);border-radius:6px;overflow:hidden;margin-top:3px}
+.miss .bar i{display:block;height:100%;background:var(--green)}
+@media(min-width:640px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<section class="view" id="v-stats">
+  <div class="panel">
+    <div class="ph"><h2 class="disp">STATS</h2></div>
+    <div class="pb"><div class="tiles" id="tiles"></div></div>
+  </div>
+  <div class="panel">
+    <div class="ph"><h2 class="disp">TOUGHEST SONGS</h2></div>
+    <div class="pb"><ul class="miss" id="missList"></ul></div>
+  </div>
+</section>
+
+</main>
+
+<!-- ================= TABS ================= -->
+<style>
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--ink);padding:8px 8px calc(8px + env(safe-area-inset-bottom));border-top:3px solid #000}
+.tabs .in{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.tab{border:3px solid #000;border-radius:12px;background:var(--panel);min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+  font-family:var(--disp);font-size:14px;letter-spacing:.03em;text-shadow:var(--stroke);line-height:1.1}
+.tab i{font-style:normal;font-size:20px}
+.tab[aria-current=page]{background:var(--red)}
+.toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;z-index:30;background:var(--ink);border:3px solid var(--gold);border-radius:12px;padding:8px 14px;max-width:90vw;text-align:center;transition:.2s;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%)}
+@media(min-width:700px){main{padding-top:22px}.ctrl{grid-template-columns:auto minmax(0,1fr)}}
+</style>
+<nav class="tabs" aria-label="Menu"><div class="in">
+  <button class="tab" data-go="home" aria-current="page"><i>▶</i>PLAY</button>
+  <button class="tab" data-go="songs"><i>♫</i>SONGS</button>
+  <button class="tab" data-go="settings"><i>⚙</i>SETTINGS</button>
+  <button class="tab" data-go="stats"><i>★</i>STATS</button>
+</div></nav>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const VERSION = 'v2.1';
+const STAGES = [0.1, 1, 5, 8, 15];   // clip gets longer each time you tap "+"
+const POINTS = [10, 6, 4, 2, 1];     // points for a right guess at each stage
+
+/* ---------- songs (official RobotRob10 uploads on YouTube) ---------- */
+const BASE = [
+  {id:'D6yH4rtK6tY', n:"Science's Downfall"},
+  {id:'1_F9ztFo6vw', n:"Hell's Kitchen", h:'Ignus Ignus IGNUS'},
+  {id:'3jsprG0Q7rY', n:'Project X', h:'X-travagant'},
+  {id:'Y212ZrcA-MM', n:'More and More', h:'There will be more to come'},
+  {id:'mKIZDLc1KlI', n:'Blame the Flame', h:'Rad to the bone…'},
+  {id:'sQspnP4agh4', n:'The 6 Found Souls', h:'Broken into pieces, yet even more power'},
+  {id:'GcnJw7rGm2k', n:'The Leaves that Fall', h:"It's the time of season!"},
+  {id:'pCT2ognyybI', n:'Freakshow Festival', h:'Creepy creepy crawly crawly'},
+  {id:'x3hun6xxIOE', n:'The First Course', h:'Endless gluttony that left nothing but bones'},
+  {id:'bHCEJbXaOp4', n:'Archival', h:'I collect the info for the mind of it all'},
+  {id:'kLHccjsXiTw', n:'Unobtainability', h:"You can't grasp what you can't obtain"},
+  {id:'xE5NALWCVYY', n:"That isn't Smoke it's Steam", h:'Cesus, Chapter 4, phase 3'},
+  {id:'2EnttJgZxQY', n:'Unjust Court Room'},
+  {id:'Qg38JSxZe1c', n:'Back from Blunder', h:'Someone remixed it as CHECKMATE'},
+  {id:'0V49vqh2sTg', n:"Time's Illusion"},
+  {id:'JuBcQj16YhA', n:"Jester's Delight", h:"Turking's theme"},
+  {id:'p0YwOBsuB6w', n:'The Last Buffet', h:"All you can eat at Glum Master's Restaurante"},
+  {id:'N97IxF-Ifzg', n:'Back to the Past', h:"Capper isn't the only one coming back"},
+  {id:'cPIXFDOLjRQ', n:'God Help Us All', h:'Why did it have to be this way..'},
+  {id:'6uZRP84EilU', n:'Still Playing?'},
+  {id:'1mZQ9XhOL6E', n:"Host's Deprecation (TEMP)", h:'A work-in-progress TEMP theme'},
+  {id:'oi2Wt9ZuaJ8', n:'With Plentiful Hate', h:'Tumore Chapter 3'},
+  {id:'1uqaBQyTrrQ', n:'Paint the Town Red', h:'Paintmaster: a blue base, painted red'},
+  {id:'N-SorPFx2ME', n:'Forgive Me for My Sins'},
+];
+
+/* ---------- saved data ---------- */
+const KEY = 'tbb-song-guess-v2';
+const DEF = {
+  settings:{start:'random', showVideo:true, reveal:8, vol:80, sfx:true, mode:'endless'},
+  stats:{games:0, guesses:0, correct:0, bestStreak:0, best:{endless:0, rounds:0, lives:0}, songs:{}},
+  custom:[], off:[], broken:[]
+};
+let S;
+try{ S = JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ S = {}; }
+S = {...structuredClone(DEF), ...S};
+S.settings = {...DEF.settings, ...S.settings};
+S.stats = {...DEF.stats, ...S.stats, best:{...DEF.stats.best, ...(S.stats||{}).best}};
+const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} };
+
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const thumb = id => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function waitFor(fn, ms){ const t = performance.now(); while(performance.now() - t < ms){ try{ if(fn()) return true; }catch(e){} await sleep(60); } return false; }
+const all = () => [...BASE, ...S.custom];
+const pool = () => all().filter(s => !S.off.includes(s.id) && !S.broken.includes(s.id));
+const byId = id => all().find(s => s.id === id);
+let toastT;
+function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); }
+function ytId(url){
+  const m = String(url).trim().match(/(?:youtu\.be\/|v=|\/shorts\/|\/embed\/|\/live\/)([A-Za-z0-9_-]{11})/) || String(url).trim().match(/^([A-Za-z0-9_-]{11})$/);
+  return m ? m[1] : null;
+}
+
+/* ---------- sound effects ---------- */
+let actx;
+function sfx(kind){
+  if(!S.settings.sfx) return;
+  try{
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const notes = kind === 'win' ? [[660,0],[880,.09],[1175,.18]] : kind === 'lose' ? [[220,0],[165,.14]] : [[520,0]];
+    notes.forEach(([f, t]) => {
+      const o = actx.createOscillator(), g = actx.createGain(), s = actx.currentTime + t;
+      o.type = kind === 'lose' ? 'sawtooth' : 'square'; o.frequency.value = f;
+      g.gain.setValueAtTime(.0001, s); g.gain.exponentialRampToValueAtTime(.09, s + .01); g.gain.exponentialRampToValueAtTime(.0001, s + .16);
+      o.connect(g).connect(actx.destination); o.start(s); o.stop(s + .18);
+    });
+  }catch(e){}
+}
+
+/* ---------- navigation ---------- */
+let view = 'home';
+function go(v){
+  if(v === 'game' && !game) v = 'home';
+  if(view === 'game' && v !== 'game') stopAudio();
+  view = v;
+  if(v === 'game' && cur && !cur.answered && !cur.ready && !cur.needTap && ready){ setPlay('loading'); prepare(); }
+  document.querySelectorAll('.view').forEach(el => el.classList.toggle('on', el.id === 'v-' + v));
+  const tab = v === 'game' || v === 'over' ? 'home' : v;
+  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-current', b.dataset.go === tab ? 'page' : 'false'));
+  if(v === 'songs') renderSongs();
+  if(v === 'stats') renderStats();
+  if(v === 'settings') renderSettings();
+  if(v === 'home') renderHome();
+  window.scrollTo({top:0});
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-go]'); if(!b) return;
+  const t = b.dataset.go;
+  go(t === 'home' && game && !game.over ? 'game' : t);
+});
+
+/* ---------- settings UI (shared by quick setup + settings page) ---------- */
+const SET = [
+  {k:'start', type:'seg', label:'Start point', sub:'Play from the very start, or from a random spot in the song.', opts:[['beginning','Beginning'],['random','Random spot']], quick:true},
+  {k:'showVideo', type:'tog', label:'Show the video after guessing', sub:'Uncovers the video and plays it.', quick:true},
+  {k:'reveal', type:'seg', label:'Reveal length', sub:'How long the song plays after you guess.', opts:[[5,'5s'],[8,'8s'],[15,'15s'],[0,'Full']]},
+  {k:'vol', type:'slider', label:'Music volume', min:0, max:100, step:5, fmt:v => v + '%'},
+  {k:'sfx', type:'tog', label:'Sound effects', sub:'Little beeps for right and wrong.'},
+];
+function setHTML(list, pre){
+  return list.map(o => {
+    const v = S.settings[o.k], id = pre + o.k;
+    if(o.type === 'slider') return `<div class="set col"><div class="lb"><b>${o.label}</b>${o.sub ? `<span>${o.sub}</span>` : ''}</div>
+      <div class="slide"><input type="range" id="${id}" data-k="${o.k}" min="${o.min}" max="${o.max}" step="${o.step}" value="${v}" aria-label="${o.label}"><output id="${id}o">${o.fmt(+v)}</output></div></div>`;
+    if(o.type === 'seg') return `<div class="set col"><div class="lb"><b>${o.label}</b>${o.sub ? `<span>${o.sub}</span>` : ''}</div>
+      <div class="seg" role="group" aria-label="${o.label}">${o.opts.map(([val, t]) => `<button data-k="${o.k}" data-v="${val}" aria-pressed="${String(v) === String(val)}">${t}</button>`).join('')}</div></div>`;
+    return `<div class="set"><div class="lb"><b>${o.label}</b>${o.sub ? `<span>${o.sub}</span>` : ''}</div>
+      <button class="tog" role="switch" data-k="${o.k}" aria-checked="${!!v}" aria-label="${o.label}"></button></div>`;
+  }).join('');
+}
+function renderSettings(){ $('settingsBox').innerHTML = setHTML(SET, 's_'); $('ver').textContent = VERSION; }
+function bindSettings(box){
+  box.addEventListener('input', e => {
+    const k = e.target.dataset.k; if(!k) return;
+    const o = SET.find(x => x.k === k);
+    S.settings[k] = +e.target.value; save();
+    const out = document.getElementById(e.target.id + 'o'); if(out) out.textContent = o.fmt(+e.target.value);
+    if(k === 'vol' && player && ready && cur && cur.answered) try{ player.setVolume(S.settings.vol); }catch(err){}
+  });
+  box.addEventListener('click', e => {
+    const b = e.target.closest('button[data-k]'); if(!b) return;
+    const k = b.dataset.k;
+    if(b.classList.contains('tog')){ S.settings[k] = !S.settings[k]; b.setAttribute('aria-checked', S.settings[k]); }
+    else{
+      const raw = b.dataset.v; S.settings[k] = isNaN(+raw) ? raw : +raw;
+      b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    }
+    save();
+  });
+}
+bindSettings($('settingsBox')); bindSettings($('quick'));
+
+/* ---------- home ---------- */
+function renderHome(){
+  $('quick').innerHTML = setHTML(SET.filter(o => o.quick), 'q_');
+  document.querySelectorAll('.mode').forEach(m => m.setAttribute('aria-pressed', m.dataset.mode === S.settings.mode));
+  const n = pool().length;
+  $('readyTxt').textContent = n >= 2 ? `${n} songs ready` : 'Turn on at least 2 songs in the Songs tab';
+  $('startBtn').disabled = n < 2;
+  $('startBtn').textContent = game && !game.over ? '▶ RESUME' : '▶ START';
+}
+$('modes').addEventListener('click', e => {
+  const m = e.target.closest('.mode'); if(!m) return;
+  S.settings.mode = m.dataset.mode; save();
+  if(game && !game.over) game = null;
+  renderHome(); updateChips();
+});
+
+/* ---------- YouTube player ---------- */
+let player = null, ready = false, apiLoaded = false, readyWaiters = [];
+window.onYouTubeIframeAPIReady = () => { apiLoaded = true; };
+function ensurePlayer(){
+  return new Promise(res => {
+    if(ready) return res();
+    readyWaiters.push(res);
+    if(player) return;
+    const make = () => {
+      player = new YT.Player('yt', {
+        width:'100%', height:'100%',
+        playerVars:{controls:0, disablekb:1, fs:0, iv_load_policy:3, modestbranding:1, playsinline:1, rel:0, origin:location.origin},
+        events:{
+          onReady:() => { ready = true; readyWaiters.splice(0).forEach(f => f()); },
+          onError:onYTError
+        }
+      });
+    };
+    if(apiLoaded && window.YT && YT.Player) make();
+    else{
+      const t = setInterval(() => { if(window.YT && YT.Player){ clearInterval(t); make(); } }, 100);
+      setTimeout(() => { if(!player){ clearInterval(t); $('coverTxt').textContent = "YouTube didn't load. Check your connection."; } }, 15000);
+    }
+  });
+}
+function onYTError(e){
+  if(!cur) return;
+  const s = cur.song;
+  if(!S.broken.includes(s.id)){ S.broken.push(s.id); save(); }
+  toast(`"${s.n}" won't play here, skipped it`);
+  if(!cur.answered){ game.round--; nextRound(); }
+}
+function stopAudio(){
+  clearTimeout(revealT); prepToken++;
+  try{ if(player && ready){ player.pauseVideo(); player.mute(); } }catch(e){}
+  clipBusy = false; $('cover').classList.remove('playing');
+  if(cur && !cur.answered && cur.ready) setPlay('ready');
+}
+
+/* ---------- game ---------- */
+let game = null, cur = null, prepToken = 0, clipBusy = false, revealT, recent = [], picked = null;
+
+function updateChips(){
+  const m = game ? game.mode : S.settings.mode;
+  $('vScore').textContent = game ? game.score : 0;
+  $('vStreak').textContent = game ? game.streak : 0;
+  $('cLives').hidden = m !== 'lives';
+  $('vLives').textContent = game ? '♥'.repeat(game.lives) + '♡'.repeat(3 - game.lives) : '♥♥♥';
+  $('cRound').hidden = m !== 'rounds';
+  $('vRound').textContent = game ? `${Math.min(game.round, 10)}/10` : '1/10';
+}
+async function startGame(){
+  if(pool().length < 2) return toast('Turn on at least 2 songs first');
+  game = {mode:S.settings.mode, score:0, streak:0, bestStreak:0, lives:3, round:0, correct:0, total:0, over:false};
+  updateChips(); go('game');
+  $('coverTxt').textContent = 'Loading YouTube…';
+  await ensurePlayer();
+  nextRound();
+}
+$('startBtn').addEventListener('click', () => { sfx('tick'); game && !game.over ? go('game') : startGame(); });
+$('againBtn').addEventListener('click', startGame);
+$('quitBtn').addEventListener('click', () => endGame());
+
+function pickSong(){
+  const p = pool();
+  let cands = p.filter(s => !recent.includes(s.id));
+  if(!cands.length) cands = p;
+  const s = cands[Math.random() * cands.length | 0];
+  recent.push(s.id); while(recent.length > Math.min(6, p.length - 1)) recent.shift();
+  return s;
+}
+function nextRound(){
+  if(!game) return;
+  if(game.mode === 'rounds' && game.round >= 10) return endGame();
+  if(game.mode === 'lives' && game.lives <= 0) return endGame();
+  if(pool().length < 2){ toast('Not enough songs left to play'); return endGame(); }
+  stopAudio();
+  game.round++;
+  cur = {song:pickSong(), stage:0, len:STAGES[0], start:0, ready:false, needTap:false, hinted:false, answered:false, plays:0};
+  picked = null;
+  $('roundTitle').textContent = game.mode === 'rounds' ? `ROUND ${game.round} / 10` : `ROUND ${game.round}`;
+  $('cover').classList.remove('open');
+  $('coverTxt').textContent = 'Loading the song…';
+  $('result').hidden = true; $('nextRow').hidden = true; $('hintBox').hidden = true;
+  $('guessArea').hidden = false;
+  ['moreBtn','hintBtn','skipBtn'].forEach(id => $(id).disabled = false);
+  updateLen(); setupGuess(); updateChips(); setPlay('loading');
+  prepare();
+}
+const fmtLen = s => (s < 1 ? s.toFixed(1) : String(s));
+function updateLen(){
+  $('lenTxt').innerHTML = `${fmtLen(cur.len)}<small>s</small>`;
+  const last = cur.stage >= STAGES.length - 1;
+  $('moreBtn').disabled = cur.answered || last;
+  $('moreBtn').textContent = last ? 'MAX' : `+ ${fmtLen(STAGES[cur.stage + 1])}s`;
+  $('stages').innerHTML = STAGES.map((s, i) =>
+    `<div class="stg ${i === cur.stage ? 'now' : i < cur.stage ? 'done' : ''}"><b>${fmtLen(s)}s</b><span>${POINTS[i]} pt${POINTS[i] > 1 ? 's' : ''}</span></div>`).join('');
+}
+function setPlay(state){
+  const b = $('playBtn');
+  b.disabled = state === 'loading' || state === 'playing';
+  b.innerHTML = state === 'playing' ? '<span class="tri">♪</span>' : '<span class="tri">▶</span>';
+  $('cover').classList.toggle('playing', state === 'playing');
+  const txt = {loading:'Loading the song…', tap:'Tap ▶ to load and hear it', ready: cur && cur.plays ? 'Tap ▶ to hear it again' : 'Tap ▶ to hear the clip', playing:'Listen…'}[state];
+  if(cur && !cur.answered){ $('playHint').textContent = txt; $('coverTxt').textContent = state === 'ready' ? 'Ready!' : txt; }
+}
+function randStart(d){
+  const room = d - STAGES[STAGES.length - 1] - 2;   // leave space for the longest (15s) clip
+  if(!d || room < 5) return 0;
+  const lo = Math.min(d * 0.05, room);
+  return +(lo + Math.random() * (room - lo)).toFixed(2);
+}
+/* Load the video muted, jump to the start point and let it buffer, so the clip plays on time. */
+async function prepare(){
+  const tok = ++prepToken, c = cur;
+  try{ player.mute(); player.loadVideoById({videoId:c.song.id, startSeconds:0}); }catch(e){ return; }
+  const ok = await waitFor(() => player.getPlayerState() === 1 && player.getDuration() > 0, 7000);
+  if(tok !== prepToken) return;
+  if(!ok){ c.needTap = true; setPlay('tap'); return; }  // phone blocked autoplay: wait for a tap
+  await finishPrep(tok, c);
+}
+async function finishPrep(tok, c){
+  c.dur = player.getDuration();
+  c.start = S.settings.start === 'random' ? randStart(c.dur) : 0;
+  player.seekTo(c.start, true);
+  await waitFor(() => player.getPlayerState() === 1 && player.getCurrentTime() >= c.start - .05 && player.getCurrentTime() < c.start + 4, 8000);
+  await sleep(250);
+  if(tok !== prepToken) return false;
+  player.pauseVideo(); player.seekTo(c.start, true);
+  c.ready = true; setPlay('ready');
+  return true;
+}
+$('playBtn').addEventListener('click', async () => {
+  if(!cur || clipBusy) return;
+  if(cur.needTap){
+    cur.needTap = false; setPlay('loading');
+    const tok = prepToken;
+    try{ player.mute(); player.playVideo(); }catch(e){}
+    const ok = await waitFor(() => player.getPlayerState() === 1 && player.getDuration() > 0, 10000);
+    if(tok !== prepToken) return;
+    if(!ok){ cur.needTap = true; setPlay('tap'); return toast("The song didn't load. Try ▶ again or skip."); }
+    if(!await finishPrep(tok, cur)) return;
+  }
+  if(cur.ready) playClip(cur.len);
+});
+function playClip(len){
+  const c = cur; clipBusy = true; setPlay('playing');
+  try{ player.seekTo(c.start, true); player.unMute(); player.setVolume(S.settings.vol); player.playVideo(); }catch(e){}
+  let t0 = null; const end = c.start + len, safety = performance.now() + len * 1000 + 9000;
+  const tick = () => {
+    if(c !== cur || !clipBusy) return;
+    const now = performance.now(); let st = -1, ct = 0;
+    try{ st = player.getPlayerState(); ct = player.getCurrentTime(); }catch(e){}
+    if(st === 1 && t0 === null) t0 = now;
+    if((t0 !== null && (now - t0 >= len * 1000 || ct >= end)) || now > safety){
+      try{ player.pauseVideo(); player.mute(); player.seekTo(c.start, true); }catch(e){}
+      clipBusy = false; c.plays++; setPlay('ready'); return;
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+$('moreBtn').addEventListener('click', () => {
+  if(!cur || cur.answered || cur.stage >= STAGES.length - 1) return;
+  if(clipBusy){ clipBusy = false; try{ player.pauseVideo(); }catch(e){} }
+  cur.stage++; cur.len = STAGES[cur.stage]; updateLen(); sfx('tick');
+  if(cur.ready) playClip(cur.len);
+});
+$('hintBtn').addEventListener('click', () => {
+  if(!cur || cur.answered) return;
+  cur.hinted = true; $('hintBtn').disabled = true;
+  const n = cur.song.n, words = n.replace(/\(.*?\)/g, '').trim().split(/\s+/).length;
+  $('hintBox').textContent = `💡 ${cur.song.h ? cur.song.h + ' · ' : ''}Starts with "${n.replace(/^The\s/i, '')[0]}" · ${words} word${words > 1 ? 's' : ''}`;
+  $('hintBox').hidden = false;
+});
+$('skipBtn').addEventListener('click', () => { if(cur && !cur.answered) answer(null); });
+
+/* ----- guessing UI ----- */
+function setupGuess(){
+  $('guessBtn').hidden = false;
+  closePick();
+  $('pickImg').hidden = true; $('pickTxt').textContent = 'Pick the song…'; $('guessBtn').disabled = true;
+  $('pickBtn').disabled = false;
+}
+function drawPickList(){
+  const q = $('pickSearch').value.trim().toLowerCase();
+  const list = pool().slice().sort((a, b) => a.n.replace(/^The /, '').localeCompare(b.n.replace(/^The /, ''))).filter(s => !q || s.n.toLowerCase().includes(q));
+  $('pickList').innerHTML = list.length ? list.map(s => `<li><button class="opt ${picked === s.id ? 'sel' : ''}" role="option" aria-selected="${picked === s.id}" data-id="${esc(s.id)}"><img src="${thumb(s.id)}" alt="" loading="lazy"><span>${esc(s.n)}</span></button></li>`).join('') : '<li class="none">No song matches that</li>';
+}
+function openPick(){
+  if(!cur || cur.answered) return;
+  $('pickPanel').hidden = false; $('pickBtn').setAttribute('aria-expanded', 'true');
+  $('pickSearch').value = ''; drawPickList();
+  document.body.classList.add('picking');
+  $('pickWrap').scrollIntoView({block:'start'});   // keep the list clear of the bottom tab bar
+  if(matchMedia('(pointer:fine)').matches) $('pickSearch').focus();
+}
+function closePick(){ $('pickPanel').hidden = true; $('pickBtn').setAttribute('aria-expanded', 'false'); document.body.classList.remove('picking'); }
+$('pickBtn').addEventListener('click', () => $('pickPanel').hidden ? openPick() : closePick());
+$('pickSearch').addEventListener('input', drawPickList);
+$('pickSearch').addEventListener('keydown', e => {
+  if(e.key === 'Enter'){ const f = $('pickList').querySelector('.opt'); if(f) f.click(); }
+  if(e.key === 'Escape') closePick();
+});
+$('pickList').addEventListener('click', e => {
+  const b = e.target.closest('.opt'); if(!b) return;
+  picked = b.dataset.id; const s = byId(picked);
+  $('pickImg').src = thumb(s.id); $('pickImg').hidden = false; $('pickTxt').textContent = s.n;
+  $('guessBtn').disabled = false; closePick(); sfx('tick');
+});
+document.addEventListener('click', e => { if(!$('pickPanel').hidden && !e.target.closest('#pickWrap')) closePick(); });
+$('guessBtn').addEventListener('click', () => { if(picked && cur && !cur.answered) answer(picked); });
+
+/* ----- answering ----- */
+function answer(id){
+  const c = cur; c.answered = true; c.guess = id; clipBusy = false; prepToken++;
+  closePick();
+  const right = id === c.song.id;
+  const st = S.stats; st.guesses++; game.total++;
+  const ss = st.songs[c.song.id] = st.songs[c.song.id] || {c:0, m:0};
+  let pts = 0;
+  if(right){
+    pts = POINTS[c.stage];
+    if(c.hinted) pts = Math.ceil(pts / 2);
+    game.streak++; if(game.streak >= 3) pts += Math.min(5, Math.floor(game.streak / 3));
+    game.score += pts; game.correct++; st.correct++; ss.c++;
+    game.bestStreak = Math.max(game.bestStreak, game.streak);
+    if(game.streak > st.bestStreak) st.bestStreak = game.streak;
+    sfx('win');
+  }else{
+    game.streak = 0; ss.m++;
+    if(game.mode === 'lives') game.lives--;
+    sfx('lose');
+  }
+  save(); updateChips();
+  ['moreBtn','hintBtn','skipBtn'].forEach(x => $(x).disabled = true);
+  $('pickBtn').disabled = true; $('guessBtn').disabled = true;
+  $('guessBtn').hidden = true;
+  $('pickImg').hidden = !id; if(id) $('pickImg').src = thumb(id);
+  $('pickTxt').textContent = right ? `✓ ${c.song.n}` : (id ? `✗ ${byId(id).n}` : 'Skipped');
+
+  $('resHead').textContent = right ? `CORRECT! +${pts}` : id ? 'WRONG!' : 'SKIPPED';
+  $('result').className = 'result ' + (right ? 'win' : 'lose');
+  $('resImg').src = thumb(c.song.id);
+  $('resName').textContent = c.song.n;
+  $('resSub').textContent = (right ? `Got it at ${fmtLen(c.len)}s` : 'That was the song') + (S.settings.start === 'random' && c.start ? ` · clip from ${fmtT(c.start)}` : '');
+  $('resLink').href = `https://www.youtube.com/watch?v=${c.song.id}&t=${Math.floor(c.start)}s`;
+  $('result').hidden = false; $('nextRow').hidden = false;
+  const out = (game.mode === 'lives' && game.lives <= 0) || (game.mode === 'rounds' && game.round >= 10);
+  $('nextBtn').textContent = out ? 'RESULTS ▶' : 'NEXT ▶';
+  $('playHint').textContent = 'Round over'; $('coverTxt').textContent = '';
+  setPlay('ready'); $('playBtn').disabled = true;
+  doReveal();
+  setTimeout(() => $('result').scrollIntoView({behavior:'smooth', block:'nearest'}), 50);
+}
+const fmtT = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+function doReveal(){
+  clearTimeout(revealT);
+  if(!S.settings.showVideo){ try{ player.pauseVideo(); }catch(e){} return; }
+  $('cover').classList.add('open');
+  try{ player.seekTo(cur.start, true); player.unMute(); player.setVolume(S.settings.vol); player.playVideo(); }catch(e){}
+  if(S.settings.reveal) revealT = setTimeout(() => { try{ player.pauseVideo(); }catch(e){} }, S.settings.reveal * 1000);
+}
+$('replayBtn').addEventListener('click', () => { if(cur && cur.answered){ $('cover').classList.add('open'); doReveal(); if(!S.settings.showVideo){ try{ player.seekTo(cur.start, true); player.unMute(); player.playVideo(); revealT = setTimeout(() => player.pauseVideo(), 5000); }catch(e){} } } });
+$('nextBtn').addEventListener('click', () => { sfx('tick'); nextRound(); });
+
+const RANKS = [[0,'BASIC BRICK'],[15,'ROOKIE BATTLER'],[35,'BATTLER'],[60,'BOSS SLAYER'],[85,'CHAPTER CLEARER'],[110,'BRICK LEGEND']];
+function endGame(){
+  if(!game) return;
+  stopAudio();
+  game.over = true;
+  const st = S.stats; st.games++;
+  const best = game.score > (st.best[game.mode] || 0) && game.score > 0;
+  if(best) st.best[game.mode] = game.score;
+  save();
+  $('overMode').textContent = {endless:'ENDLESS', rounds:'10 ROUNDS', lives:'3 LIVES'}[game.mode];
+  $('overRank').textContent = RANKS.filter(r => game.score >= r[0]).pop()[1];
+  $('overBest').hidden = !best;
+  $('overScore').textContent = game.score;
+  $('oCorrect').textContent = `${game.correct}/${game.total}`;
+  $('oAcc').textContent = game.total ? Math.round(game.correct / game.total * 100) + '%' : '0%';
+  $('oStreak').textContent = game.bestStreak;
+  go('over');
+}
+
+/* ---------- songs page ---------- */
+function renderSongs(){
+  const custom = new Set(S.custom.map(s => s.id));
+  $('songList').innerHTML = all().map(s => {
+    const off = S.off.includes(s.id), br = S.broken.includes(s.id);
+    return `<li class="srow ${off || br ? 'off' : ''}"><img src="${thumb(s.id)}" alt="" loading="lazy">
+      <div class="nm">${esc(s.n)}${br ? '<span class="badge">WON\'T PLAY</span>' : ''}<small>${custom.has(s.id) ? 'Added by you' : 'RobotRob10'}</small></div>
+      ${custom.has(s.id) ? `<button class="del" data-del="${esc(s.id)}" aria-label="Remove ${esc(s.n)}">✕</button>` : ''}
+      <button class="tog" role="switch" data-song="${esc(s.id)}" aria-checked="${!off}" aria-label="Use ${esc(s.n)}"></button></li>`;
+  }).join('');
+  $('songCount').textContent = `${pool().length} of ${all().length} on`;
+}
+$('songList').addEventListener('click', e => {
+  const t = e.target.closest('[data-song]'), d = e.target.closest('[data-del]');
+  if(t){ const id = t.dataset.song; S.off = S.off.includes(id) ? S.off.filter(x => x !== id) : [...S.off, id]; }
+  else if(d){ S.custom = S.custom.filter(s => s.id !== d.dataset.del); }
+  else return;
+  save(); renderSongs();
+});
+$('allOn').addEventListener('click', () => { S.off = []; save(); renderSongs(); });
+$('allOff').addEventListener('click', () => { S.off = all().map(s => s.id); save(); renderSongs(); });
+$('unbreak').addEventListener('click', () => { S.broken = []; save(); renderSongs(); toast('Broken marks cleared'); });
+$('addBtn').addEventListener('click', () => {
+  const id = ytId($('addUrl').value), name = $('addName').value.trim(), msg = $('addMsg');
+  if(!id){ msg.textContent = "That doesn't look like a YouTube link."; return; }
+  if(!name){ msg.textContent = 'Give it a name first.'; return; }
+  if(all().some(s => s.id === id)){ msg.textContent = 'That song is already on the list.'; return; }
+  S.custom.push({id, n:name.slice(0, 80)}); save();
+  $('addUrl').value = ''; $('addName').value = ''; msg.textContent = `Added "${name}".`;
+  renderSongs();
+});
+
+/* ---------- stats page ---------- */
+function renderStats(){
+  const st = S.stats, acc = st.guesses ? Math.round(st.correct / st.guesses * 100) : 0;
+  const tiles = [[st.games,'games played'],[st.correct,'songs guessed'],[acc + '%','accuracy'],[st.bestStreak,'best streak'],[st.best.rounds,'best 10-round score'],[st.best.lives,'best 3-lives score']];
+  $('tiles').innerHTML = tiles.map(([v, l]) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`).join('');
+  const rows = Object.entries(st.songs).map(([id, r]) => ({s:byId(id), ...r, a:r.c / (r.c + r.m)})).filter(r => r.s && r.m > 0).sort((a, b) => a.a - b.a || b.m - a.m).slice(0, 6);
+  $('missList').innerHTML = rows.length ? rows.map(r => `<li><img src="${thumb(r.s.id)}" alt=""><div class="bar">${esc(r.s.n)} <span class="muted small">· ${r.c}/${r.c + r.m}</span><div><i style="width:${Math.round(r.a * 100)}%"></i></div></div></li>`).join('') : '<li class="muted">Play a few rounds and your hardest songs show up here.</li>';
+}
+$('resetBtn').addEventListener('click', e => {
+  const b = e.currentTarget;
+  if(b.dataset.sure){ S.stats = structuredClone(DEF.stats); save(); b.textContent = 'RESET STATS'; delete b.dataset.sure; toast('Stats reset'); }
+  else{ b.dataset.sure = 1; b.textContent = 'TAP AGAIN TO CONFIRM'; setTimeout(() => { b.textContent = 'RESET STATS'; delete b.dataset.sure; }, 3000); }
+});
+
+/* ---------- boot ---------- */
+if(location.protocol === 'file:') $('fileWarn').hidden = false;
+renderHome(); updateChips();
+}
+</script>
+<script src="https://www.youtube.com/iframe_api" async></script>
+</body>
+</html>
