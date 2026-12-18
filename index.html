@@ -199,6 +199,7 @@ body.picking main{padding-bottom:75dvh}
 .result .rb img{width:96px;height:54px;object-fit:cover;border-radius:8px;border:3px solid var(--ink);flex:none}
 .result .rb div{flex:1}
 .result .rb b{display:block;font-size:18px;line-height:1.2}
+.result .boss{display:block;color:var(--gold);font-size:14.5px;line-height:1.3;margin:2px 0}
 .result .rb a{color:var(--gold);font-size:14px}
 .next{margin-top:12px}
 </style>
@@ -244,7 +245,7 @@ body.picking main{padding-bottom:75dvh}
 
   <div class="result" id="result" hidden>
     <div class="rh disp" id="resHead">CORRECT!</div>
-    <div class="rb"><img id="resImg" alt=""><div><b id="resName"></b><span class="muted small" id="resSub"></span><br><a id="resLink" href="#" target="_blank" rel="noopener">Watch on YouTube ↗</a></div></div>
+    <div class="rb"><img id="resImg" alt=""><div><b id="resName"></b><span class="boss" id="resBoss"></span><span class="muted small" id="resSub"></span><br><a id="resLink" href="#" target="_blank" rel="noopener">Watch on YouTube ↗</a></div></div>
   </div>
   <div class="row next" id="nextRow" hidden>
     <button class="btn" id="replayBtn">↻ REPLAY</button>
@@ -351,7 +352,7 @@ body.picking main{padding-bottom:75dvh}
       <button class="btn sm red" id="resetBtn">RESET STATS</button>
     </div>
   </div>
-  <div class="ver">Battle Bricks Song Guess · <span id="ver"></span> · music by RobotRob10, played from YouTube</div>
+  <div class="ver">Battle Bricks Song Guess · <span id="ver"></span> · songs from The_Nora's Boss OST playlist, played from YouTube</div>
 </section>
 
 <!-- ================= STATS ================= -->
@@ -403,36 +404,69 @@ body.picking main{padding-bottom:75dvh}
 
 <script>
 {
-const VERSION = 'v2.1';
+const VERSION = 'v2.2';
 const STAGES = [0.1, 1, 5, 8, 15];   // clip gets longer each time you tap "+"
 const POINTS = [10, 6, 4, 2, 1];     // points for a right guess at each stage
 
-/* ---------- songs (official RobotRob10 uploads on YouTube) ---------- */
+/* ---------- songs: The_Nora's "The Battle Bricks Boss OST" playlist; bosses from the TBB wiki Soundtrack page ---------- */
 const BASE = [
-  {id:'D6yH4rtK6tY', n:"Science's Downfall"},
-  {id:'1_F9ztFo6vw', n:"Hell's Kitchen", h:'Ignus Ignus IGNUS'},
-  {id:'3jsprG0Q7rY', n:'Project X', h:'X-travagant'},
-  {id:'Y212ZrcA-MM', n:'More and More', h:'There will be more to come'},
-  {id:'mKIZDLc1KlI', n:'Blame the Flame', h:'Rad to the bone…'},
-  {id:'sQspnP4agh4', n:'The 6 Found Souls', h:'Broken into pieces, yet even more power'},
-  {id:'GcnJw7rGm2k', n:'The Leaves that Fall', h:"It's the time of season!"},
-  {id:'pCT2ognyybI', n:'Freakshow Festival', h:'Creepy creepy crawly crawly'},
-  {id:'x3hun6xxIOE', n:'The First Course', h:'Endless gluttony that left nothing but bones'},
-  {id:'bHCEJbXaOp4', n:'Archival', h:'I collect the info for the mind of it all'},
-  {id:'kLHccjsXiTw', n:'Unobtainability', h:"You can't grasp what you can't obtain"},
-  {id:'xE5NALWCVYY', n:"That isn't Smoke it's Steam", h:'Cesus, Chapter 4, phase 3'},
-  {id:'2EnttJgZxQY', n:'Unjust Court Room'},
-  {id:'Qg38JSxZe1c', n:'Back from Blunder', h:'Someone remixed it as CHECKMATE'},
-  {id:'0V49vqh2sTg', n:"Time's Illusion"},
-  {id:'JuBcQj16YhA', n:"Jester's Delight", h:"Turking's theme"},
-  {id:'p0YwOBsuB6w', n:'The Last Buffet', h:"All you can eat at Glum Master's Restaurante"},
-  {id:'N97IxF-Ifzg', n:'Back to the Past', h:"Capper isn't the only one coming back"},
-  {id:'cPIXFDOLjRQ', n:'God Help Us All', h:'Why did it have to be this way..'},
-  {id:'6uZRP84EilU', n:'Still Playing?'},
-  {id:'1mZQ9XhOL6E', n:"Host's Deprecation (TEMP)", h:'A work-in-progress TEMP theme'},
-  {id:'oi2Wt9ZuaJ8', n:'With Plentiful Hate', h:'Tumore Chapter 3'},
-  {id:'1uqaBQyTrrQ', n:'Paint the Town Red', h:'Paintmaster: a blue base, painted red'},
-  {id:'N-SorPFx2ME', n:'Forgive Me for My Sins'},
+  {"id": "1uqaBQyTrrQ", "n": "Paint the Town Red", "b": "Paintmaster", "st": "Ultimate Paintball"},
+  {"id": "VPCMkR5nb30", "n": "Arena Of Explosions", "b": "Jetrock", "st": "Rocket Arena"},
+  {"id": "2EnttJgZxQY", "n": "Unjust Court Room", "b": "Doombringer", "st": "Doomspire Brickbattle"},
+  {"id": "R2BZIKfqkDw", "n": "No Evidence, Not Guilty", "b": "Terminator", "st": "Ultimate Paintball (Tumore)"},
+  {"id": "ChrmX5oM6U4", "n": "Baptism by Fire", "b": "Hellfighter", "st": "Rocket Arena (Tumore)"},
+  {"id": "xwgpAW0a5TE", "n": "Death's Abomination", "b": "Deathbringer", "st": "Doomspire Brickbattle (Tumore)"},
+  {"id": "L6j5JnStYpY", "n": "Bloody Treasure!", "b": "Captain Red", "st": "Galleons"},
+  {"id": "EiPuUn02fpU", "n": "Disco Made Me Do It", "b": "DJ Radical", "st": "Disco Party"},
+  {"id": "rbdgsCR0z-s", "n": "Jester's Delight", "b": "Turking", "st": "On The Heights"},
+  {"id": "IPd43Oz4GLE", "n": "Against the Wall", "b": "Scarlet Storm", "st": "Galleons (Tumore)"},
+  {"id": "mKIZDLc1KlI", "n": "Blame the Flame", "b": "Rockstar Radical", "st": "Disco Party (Tumore)"},
+  {"id": "1_F9ztFo6vw", "n": "Hell's Kitchen", "b": "Infernus", "st": "On The Heights (Tumore)"},
+  {"id": "Y8xITqm8rpQ", "n": "Mentally Spooky", "b": "Doctor Despair", "st": "Haunted Mansion"},
+  {"id": "0BSyqf3aYUM", "n": "Here's the Act", "b": "Insecure", "st": "Talent Show"},
+  {"id": "CKFyfoPv8v4", "n": "System's Breached", "b": "EXEC", "st": "Area 51"},
+  {"id": "sl_CSj-yZPc", "n": "Gentleman's Revival", "b": "Mister Mancer", "st": "Haunted Mansion (Tumore)"},
+  {"id": "hRv2mV0ydO8", "n": "Waltz of Infamy", "b": "Blackmail", "st": "Talent Show (Tumore)"},
+  {"id": "3jsprG0Q7rY", "n": "Project X", "b": "X-TREME", "st": "Area 51 (Tumore)"},
+  {"id": "1yccLCss1DY", "n": "Science's Downfall", "b": "X-TREME's fallout", "st": "Area 51 (Tumore), Nuclear Meltdown"},
+  {"id": "e2sLAoIG_CQ", "n": "The Queen's Gambit", "b": "Monsalt", "st": "Chessmaster"},
+  {"id": "N97IxF-Ifzg", "n": "Back to the Past", "b": "Martyr", "st": "Bladed Vengeance"},
+  {"id": "6_SHvTN4ke0", "n": "Forgive Me for My Sins", "b": "Father", "st": "Weird and Strict"},
+  {"id": "yphKCyzr2VY", "n": "The Kettle Side", "b": "Cesus", "st": "Teapots of Utopia"},
+  {"id": "xE5NALWCVYY", "n": "That isn't Smoke it's Steam", "b": "Cesus, third phase", "st": "Teapots of Utopia"},
+  {"id": "Qg38JSxZe1c", "n": "Back from Blunder", "b": "Monolith", "st": "Chessmaster (Tumore)"},
+  {"id": "sQspnP4agh4", "n": "The 6 Found Souls", "b": "Reinbo", "st": "Bladed Vengeance (Tumore)"},
+  {"id": "cPIXFDOLjRQ", "n": "God Help Us All", "b": "Crusher", "st": "Weird and Strict (Tumore)"},
+  {"id": "kLHccjsXiTw", "n": "Unobtainability", "b": "Cross", "st": "Teapots of Utopia (Tumore)"},
+  {"id": "0V49vqh2sTg", "n": "Time's Illusion", "b": "Chronos", "st": "Teapots of Utopia (Tumore)"},
+  {"id": "PsYcBjb0v3Q", "n": "Raw Battering", "b": "Chef Sarge", "st": "Sarge's Pizzeria"},
+  {"id": "ftjvt7QSdPg", "n": "What Do I Press to Shoot Now?", "b": "FunK1d", "st": "Carnival Disaster"},
+  {"id": "bHCEJbXaOp4", "n": "Archival", "b": "Lichen, stem phase", "st": "The Third Tree"},
+  {"id": "RFoACwD7ME8", "n": "Revival", "b": "Lichen", "st": "The Third Tree"},
+  {"id": "HmU9l-_moFU", "n": "Tendered Raw", "b": "Sargent", "st": "Sarge's Pizzeria (Tumore)"},
+  {"id": "iB_9Znz46sY", "n": "I'm Gaming! (TEMP)", "b": "GameK1d", "st": "Carnival Disaster (Tumore)"},
+  {"id": "IpKwBCOZm_k", "n": "Memory Separation", "b": "Server", "st": "The Third Tree (Tumore)"},
+  {"id": "1mZQ9XhOL6E", "n": "Host's Deprecation (TEMP)", "b": "Mortis", "st": "The Third Tree (Tumore)"},
+  {"id": "47GvY9rOMUs", "n": "Song That Might Play When You Fight Sans", "b": "Birthday Battler", "st": "Happy Birthday!"},
+  {"id": "rqJgRpFN_Xg", "n": "Sans (Hard Mode) by Bruhassass", "b": "Celebration Battler", "st": "Happy Birthday! (Tumore)"},
+  {"id": "ovju1aNan54", "n": "Pumpin' Hot Stuff (Pizza Tower)", "b": "Fusecoil", "st": "Coilfrontation"},
+  {"id": "DWo3PQjxogQ", "n": "The Fallen Angel (Binding of Isaac)", "b": "Soulfuse", "st": "Coilfrontation (Tumore)"},
+  {"id": "wDrdzKvhQBA", "n": "Boss Boom Box (Banjo-Kazooie)", "b": "Bedridden", "st": "Treacherous"},
+  {"id": "yKtWL92KtOk", "n": "Lullaby of Betrayed Sin", "b": "Treachstone", "st": "Treacherous (Tumore)"},
+  {"id": "VpoffVgtW2Q", "n": "Flee Now, Wicked Angel", "b": "Treachstone, awakened phase", "st": "Treacherous (Tumore)"},
+  {"id": "7F6vSBURSCM", "n": "Foxtrot Fletcher", "b": "Catalog Muffin", "st": "Final Judgement"},
+  {"id": "LJBLkZOscaM", "n": "Pity the Peril (Muffin Kombat 2)", "b": "Doomsday Muffin", "st": "Final Judgement (Tumore)"},
+  {"id": "NCGA3CbrWhc", "n": "The Count of Darkness", "b": "Apostle", "st": "Exsanguination"},
+  {"id": "KTCC053fLqs", "n": "UltraChurch (Keygen Church)", "b": "Outcast", "st": "Exsanguination (Tumore)"},
+  {"id": "L5q4uYj-gyg", "n": "Tenebre Rosso Sangue (Keygen Church)", "b": "Outcast, 2nd phase", "st": "Exsanguination (Tumore)"},
+  {"id": "32XdOaxfVzI", "n": "Pancake Robot (Parry Gripp)", "b": "Pancake", "st": "Pancakes With Loud Music!"},
+  {"id": "gWih3PQaPY8", "n": "Undertaker"},
+  {"id": "qeDIZCc6Cyo", "n": "Death by Glamour (Undertale)", "b": "Cyborg Rocket Battle", "st": "CYBORG FINAL BATTLE"},
+  {"id": "Fbn0CNWNmFY", "n": "Life in an Elevator", "b": "Dark Pelican", "st": "DARK PELICAN - FRAUD OF TRUTH"},
+  {"id": "Bb-eG4agXKc", "n": "Recep İvedik 2 Jenerik", "b": "Allan", "st": "Pancakes With Loud Music! (Tumore)"},
+  {"id": "L6rvPc0ANvc", "n": "Pierrot of the Star-Spangled Banner (Touhou 15)", "b": "Patriot Warhead", "st": "The American Dream (Tumore)"},
+  {"id": "GKje6sxXszQ", "n": "Canto IX Boss 4 (Limbus Company)", "b": "Cyborg Crocket Battle", "st": "CYBORG FINAL BATTLE (Tumore)"},
+  {"id": "dK45Uci-he8", "n": "Storm Eagle (Mega Man X cover)", "b": "Pancake Pelican Of Truth", "st": "DARK PELICAN - FRAUD OF TRUTH (Tumore)"},
 ];
 
 /* ---------- saved data ---------- */
@@ -732,7 +766,7 @@ $('hintBtn').addEventListener('click', () => {
   if(!cur || cur.answered) return;
   cur.hinted = true; $('hintBtn').disabled = true;
   const n = cur.song.n, words = n.replace(/\(.*?\)/g, '').trim().split(/\s+/).length;
-  $('hintBox').textContent = `💡 ${cur.song.h ? cur.song.h + ' · ' : ''}Starts with "${n.replace(/^The\s/i, '')[0]}" · ${words} word${words > 1 ? 's' : ''}`;
+  $('hintBox').textContent = `💡 ${cur.song.b ? 'Boss: ' + cur.song.b + ' · ' : ''}Starts with "${n.replace(/^The\s/i, '')[0]}" · ${words} word${words > 1 ? 's' : ''}`;
   $('hintBox').hidden = false;
 });
 $('skipBtn').addEventListener('click', () => { if(cur && !cur.answered) answer(null); });
@@ -805,6 +839,7 @@ function answer(id){
   $('result').className = 'result ' + (right ? 'win' : 'lose');
   $('resImg').src = thumb(c.song.id);
   $('resName').textContent = c.song.n;
+  $('resBoss').textContent = c.song.b ? `${c.song.b} · ${c.song.st}` : '';
   $('resSub').textContent = (right ? `Got it at ${fmtLen(c.len)}s` : 'That was the song') + (S.settings.start === 'random' && c.start ? ` · clip from ${fmtT(c.start)}` : '');
   $('resLink').href = `https://www.youtube.com/watch?v=${c.song.id}&t=${Math.floor(c.start)}s`;
   $('result').hidden = false; $('nextRow').hidden = false;
@@ -851,7 +886,7 @@ function renderSongs(){
   $('songList').innerHTML = all().map(s => {
     const off = S.off.includes(s.id), br = S.broken.includes(s.id);
     return `<li class="srow ${off || br ? 'off' : ''}"><img src="${thumb(s.id)}" alt="" loading="lazy">
-      <div class="nm">${esc(s.n)}${br ? '<span class="badge">WON\'T PLAY</span>' : ''}<small>${custom.has(s.id) ? 'Added by you' : 'RobotRob10'}</small></div>
+      <div class="nm">${esc(s.n)}${br ? '<span class="badge">WON\'T PLAY</span>' : ''}<small>${custom.has(s.id) ? 'Added by you' : esc(s.b ? s.b + ' · ' + s.st : 'Boss OST playlist')}</small></div>
       ${custom.has(s.id) ? `<button class="del" data-del="${esc(s.id)}" aria-label="Remove ${esc(s.n)}">✕</button>` : ''}
       <button class="tog" role="switch" data-song="${esc(s.id)}" aria-checked="${!off}" aria-label="Use ${esc(s.n)}"></button></li>`;
   }).join('');

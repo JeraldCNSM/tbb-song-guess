@@ -1,6 +1,6 @@
-# Battle Bricks Song Guess (v2.1)
+# Battle Bricks Song Guess (v2.2)
 
-Hear a tiny clip of a The Battle Bricks song (music by RobotRob10, played from YouTube) and guess which one it is. The clip starts at 0.1 seconds and gets longer each time you ask for more: 0.1s, 1s, 5s, 8s, then 15s.
+Hear a tiny clip of a The Battle Bricks song (57 boss themes from The_Nora's "The Battle Bricks Boss OST" YouTube playlist) and guess which one it is. The clip starts at 0.1 seconds and gets longer each time you ask for more: 0.1s, 1s, 5s, 8s, then 15s.
 
 The whole game is one file: `index.html`. It needs to be opened from a web address, not straight from a file, because YouTube usually refuses to play videos on a page that was opened as a file.
 
@@ -12,7 +12,7 @@ The whole game is one file: `index.html`. It needs to be opened from a web addre
 4. In the new repo, tap **Add file**, then **Upload files**. Pick `index.html` and tap **Commit changes**.
 5. Open **Settings**, then **Pages**. Under **Build and deployment**, set Source to **Deploy from a branch**, Branch to **main** and folder to **/ (root)**, then **Save**.
 6. Wait about a minute, then open https://jeraldcnsm.github.io/tbb-song-guess/.
-7. Check the bottom of the Settings tab says **v2.1**. If you upload a new version later and still see the old one, refresh the page (Ctrl+F5 on PC).
+7. Check the bottom of the Settings tab says **v2.2**. If you upload a new version later and still see the old one, refresh the page (Ctrl+F5 on PC).
 
 Free GitHub accounts need the repo to be public for Pages to work.
 
